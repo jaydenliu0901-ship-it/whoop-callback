@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="启航体能">
+<meta name="theme-color" content="#0f1722">
+<title>启航体能</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1722; --card:#172231; --card2:#1e2b3d; --line:#2a3a50;
+  --text:#e8eef5; --text2:#93a1b3;
+  --s-blue:#338ced; --s-aqua:#00a888; --s-violet:#9887ef; --s-orange:#e76624;
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 8px}
+header h1{font-size:20px;margin:0;letter-spacing:.5px}
+header .sub{font-size:12px;color:var(--text2);margin-top:2px}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:14px}
+main{padding:0 14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{font-size:14px;color:var(--text2);font-weight:500;margin:0 0 10px}
+.banner{background:#2a2410;border:1px solid #5c4a10;color:#f3d98a;border-radius:12px;padding:10px 14px;font-size:13px;margin:10px 0}
+.err{background:#2c1516;border-color:#6b2526;color:#f3a9aa}
+.hero{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.hero .num{font-size:52px;font-weight:700;line-height:1;margin-top:-58px}
+.hero .num small{font-size:20px;font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-top:14px;background:var(--card2)}
+.badge i{width:10px;height:10px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
+.tile{background:var(--card2);border-radius:12px;padding:12px}
+.tile .k{font-size:12px;color:var(--text2)}
+.tile .v{font-size:22px;font-weight:650;margin-top:4px}
+.tile .v small{font-size:12px;font-weight:400;color:var(--text2);margin-left:2px}
+.tile .d{font-size:11px;color:var(--text2);margin-top:2px}
+.seg{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.seg div{min-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.legend b{color:var(--text);font-weight:500}
+.chart{position:relative;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#0b111a;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.tip b{font-size:14px}
+details{margin-top:8px;font-size:12px;color:var(--text2)}
+details table{width:100%;border-collapse:collapse;margin-top:6px}
+details td,details th{text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}
+.rangebar{display:flex;gap:8px;margin:12px 0 0}
+.rangebar button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text2);border-radius:10px;padding:8px;font-size:14px}
+.rangebar button.on{background:var(--card2);color:var(--text);border-color:var(--s-aqua)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .m{color:var(--text2);font-size:12px;margin-top:2px}
+.row .r{text-align:right;white-space:nowrap}
+.report h3{font-size:16px;margin:4px 0}.report h4{font-size:14px;margin:14px 0 6px;color:var(--text)}
+.report p,.report li{font-size:13px;line-height:1.7;color:var(--text)}
+.report ul{padding-left:18px;margin:4px 0}
+.report .note{color:var(--text2);font-size:12px;margin-top:10px}
+.report table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto}
+.report td,.report th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.report th{color:var(--text2);font-weight:500}
+label{display:block;font-size:12px;color:var(--text2);margin:10px 0 4px}
+input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:15px}
+.btn{background:var(--s-aqua);border:0;color:#04130f;font-weight:600;border-radius:10px;padding:11px 16px;font-size:15px;margin-top:12px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:400;margin-left:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b111aee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:560px;margin:0 auto}
+nav button{flex:1;background:none;border:0;color:var(--text2);padding:10px 0 8px;font-size:11px}
+nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--s-aqua)}
+.empty{color:var(--text2);font-size:13px;padding:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>启航体能</h1><div class="sub" id="subtitle">加载中…</div></div>
+  <button class="iconbtn" id="refresh" aria-label="刷新">刷新</button>
+</header>
+<main>
+  <div id="banner"></div>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-sleep"></section>
+  <section class="view" id="v-strain"></section>
+  <section class="view" id="v-trend"></section>
+  <section class="view" id="v-me"></section>
+</main>
+<nav><div>
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-5"/></svg>今日</button>
+  <button data-v="sleep"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg>睡眠</button>
+  <button data-v="strain"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>负荷</button>
+  <button data-v="trend"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>趋势</button>
+  <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.500-4 14.500-4 16 0"/></svg>我的</button>
+</div></nav>
+
+<script>
+"use strict";
+/* ============ 配置 ============ */
+const DEFAULT_REPO = "jaydenliu0901-ship-it/whoop-data";
+const FILES = ["latest.json","recovery.json","sleep.json","cycles.json","workouts.json","profile.json"];
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const num = (x, nd=0) => (x==null || isNaN(x)) ? "—" : Number(x).toFixed(nd);
+const hrs = ms => ms==null ? null : ms/3600000;
+const hm = h => h==null ? "—" : `${Math.floor(h)}小时${String(Math.round((h%1)*60)).padStart(2,"0")}分`;
+const mean = a => { a = a.filter(x => x!=null && !isNaN(x)); return a.length ? a.reduce((s,x)=>s+x,0)/a.length : null; };
+
+/* ============ 数据加载 ============ */
+let D = null, isDemo = false, trendRange = 30;
+
+async function loadReal(repo, token){
+  const out = {};
+  await Promise.all(FILES.concat(["latest.md"]).map(async f => {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/data/${f}`, {
+      headers: { "Accept":"application/vnd.github.raw+json", "Authorization":`Bearer ${token}`, "X-GitHub-Api-Version":"2022-11-28" },
+      cache: "no-store"
+    });
+    if (r.status === 404) { out[f] = f.endsWith(".md") ? "" : (f==="latest.json"||f==="profile.json" ? {} : []); return; }
+    if (!r.ok) throw new Error(r.status===401||r.status===403 ? "GitHub 令牌无效或没有该仓库的读取权限" : `读取 ${f} 失败（HTTP ${r.status}）`);
+    out[f] = f.endsWith(".md") ? await r.text() : await r.json();
+  }));
+  return out;
+}
+
+function demoData(){
+  let seed = 20261217; const rnd = () => (seed = (seed*1664525+1013904223)>>>0) / 4294967296;
+  const now = new Date(); now.setUTCHours(5,30,0,0);
+  const rec=[], slp=[], cyc=[], wk=[];
+  const sports = ["跑步","力量训练","骑行","游泳","徒步"];
+  let fit = 60;
+  for (let i=0;i<90;i++){
+    const d = new Date(now - i*864e5), iso = d.toISOString();
+    fit = Math.max(20, Math.min(95, fit + (rnd()-.5)*36));
+    const score = Math.round(fit);
+    rec.push({cycle_id:1000-i, created_at:iso, score_state:"SCORED", score:{recovery_score:score, hrv_rmssd_milli:38+score*.25+rnd()*8, resting_heart_rate:Math.round(62-score*.1+rnd()*3), spo2_percentage:95.500+rnd()*2, skin_temp_celsius:33.200+rnd()*.8}});
+    const bed = (6.200+rnd()*2.600)*36e5, awake=(.4+rnd()*.5)*36e5, deep=(1.100+rnd()*.7)*36e5, rem=(1.200+rnd()*.9)*36e5;
+    slp.push({id:"s"+i, start:new Date(d-bed).toISOString(), end:iso, nap:false, score_state:"SCORED", score:{sleep_performance_percentage:Math.round(60+rnd()*38), sleep_efficiency_percentage:86+rnd()*10, sleep_consistency_percentage:Math.round(55+rnd()*35), respiratory_rate:14+rnd()*2, stage_summary:{total_in_bed_time_milli:bed,total_awake_time_milli:awake,total_slow_wave_sleep_time_milli:deep,total_rem_sleep_time_milli:rem,total_light_sleep_time_milli:bed-awake-deep-rem}}});
+    const strain = 5+rnd()*12;
+    cyc.push({id:2000-i, start:new Date(d-864e5).toISOString(), end:iso, score_state:"SCORED", score:{strain, kilojoule:7000+strain*450, average_heart_rate:Math.round(62+strain), max_heart_rate:Math.round(120+strain*4)}});
+    if (rnd()<.45){ const dur=(30+rnd()*60)*6e4, st=new Date(d-864e5+12*36e5);
+      wk.push({id:"w"+i, sport_name:sports[Math.floor(rnd()*sports.length)], start:st.toISOString(), end:new Date(+st+dur).toISOString(), score_state:"SCORED", score:{strain:6+rnd()*9, average_heart_rate:Math.round(120+rnd()*30), max_heart_rate:Math.round(155+rnd()*25), kilojoule:1200+rnd()*1800, distance_meter: rnd()<.5 ? 3000+rnd()*7000 : null}}); }
+  }
+  return {"recovery.json":rec,"sleep.json":slp,"cycles.json":cyc,"workouts.json":wk,"latest.json":{updated_at:new Date().toISOString()},
+    "profile.json":{profile:{first_name:"演示",last_name:"用户"},body:{height_meter:1.760,weight_kilogram:72,max_heart_rate:188}},"latest.md":""};
+}
+
+function derive(raw){
+  const day = s => (s||"").slice(0,10);
+  const rec = (raw["recovery.json"]||[]).filter(r=>r.score_state==="SCORED" && r.score).map(r=>({d:day(r.created_at), score:r.score.recovery_score, hrv:r.score.hrv_rmssd_milli, rhr:r.score.resting_heart_rate, spo2:r.score.spo2_percentage, temp:r.score.skin_temp_celsius})).sort((a,b)=>a.d<b.d?-1:1);
+  const slp = (raw["sleep.json"]||[]).filter(s=>!s.nap && s.score_state==="SCORED" && s.score).map(s=>{ const st=s.score.stage_summary||{}; const bed=hrs(st.total_in_bed_time_milli), aw=hrs(st.total_awake_time_milli)||0;
+    return {d:day(s.end), start:s.start, end:s.end, bed, awake:aw, asleep: bed==null?null:bed-aw, deep:hrs(st.total_slow_wave_sleep_time_milli), rem:hrs(st.total_rem_sleep_time_milli), light:hrs(st.total_light_sleep_time_milli), perf:s.score.sleep_performance_percentage, eff:s.score.sleep_efficiency_percentage, cons:s.score.sleep_consistency_percentage, resp:s.score.respiratory_rate}; }).sort((a,b)=>a.d<b.d?-1:1);
+  const cyc = (raw["cycles.json"]||[]).filter(c=>c.score_state==="SCORED" && c.score).map(c=>({d:day(c.start), strain:c.score.strain, kj:c.score.kilojoule, avg:c.score.average_heart_rate, max:c.score.max_heart_rate})).sort((a,b)=>a.d<b.d?-1:1);
+  const wk = (raw["workouts.json"]||[]).filter(w=>w.score).map(w=>({d:day(w.start), start:w.start, name:w.sport_name||"训练", min:(new Date(w.end)-new Date(w.start))/6e4, strain:w.score.strain, avg:w.score.average_heart_rate, max:w.score.max_heart_rate, kj:w.score.kilojoule, dist:w.score.distance_meter})).sort((a,b)=>a.start<b.start?1:-1);
+  return {rec, slp, cyc, wk, profile:raw["profile.json"]||{}, latest:raw["latest.json"]||{}, report:raw["latest.md"]||""};
+}
+
+/* ============ 图表（单序列、单坐标轴，带悬停提示和数据表） ============ */
+function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v||1))); const n=v/p; return (n<=1?1:n<=2?2:n<=5?5:10)*p; }
+function chart(el, pts, o){
+  // pts: [{x:"YYYY-MM-DD", y:number}] ; o: {type:"line"|"bar", color, unit, nd, min0}
+  pts = pts.filter(p=>p.y!=null && !isNaN(p.y));
+  if (pts.length < 2){ el.innerHTML = `<div class="empty">数据还不够，多同步几天就有了。</div>`; return; }
+  const W=340,H=150,L=34,R=8,T=10,B=22, pw=W-L-R, ph=H-T-B;
+  const ys=pts.map(p=>p.y); let lo=Math.min(...ys), hi=Math.max(...ys);
+  if (o.type==="bar"||o.min0){ lo=0; hi=niceMax(hi); } else { const pad=(hi-lo)*.15||1; lo=Math.floor(lo-pad); hi=Math.ceil(hi+pad); }
+  if (o.max!=null) hi=Math.min(hi,o.max); if (o.min!=null) lo=Math.max(lo,o.min);
+  const X=i=> o.type==="bar" ? L+(i+.5)*pw/pts.length : L+i*pw/(pts.length-1);
+  const Y=v=> T+ph-(v-lo)/(hi-lo)*ph;
+  let g="";
+  for (let k=0;k<=2;k++){ const v=lo+(hi-lo)*k/2, y=Y(v);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#2a3a50" stroke-width="1"/><text x="${L-6}" y="${y+3.500}" text-anchor="end" font-size="10" fill="#93a1b3">${num(v,(hi-lo)<4?1:0)}</text>`; }
+  const xl=[0,Math.floor((pts.length-1)/2),pts.length-1];
+  xl.forEach((i,k)=>{ g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${k===0?"start":k===2?"end":"middle"}" font-size="10" fill="#93a1b3">${pts[i].x.slice(5)}</text>`; });
+  let marks="";
+  if (o.type==="bar"){
+    const bw=Math.max(2, pw/pts.length-2);
+    pts.forEach((p,i)=>{ const y=Y(p.y), h=T+ph-y, r=Math.min(4,bw/2,h);
+      marks+=`<path d="M${X(i)-bw/2},${T+ph} v${-(h-r)} q0,${-r} ${r},${-r} h${bw-2*r} q${r},0 ${r},${r} v${h-r} z" fill="${o.color}"/>`; });
+  } else {
+    marks=`<polyline fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}"/>`;
+    const last=pts.length-1; marks+=`<circle cx="${X(last)}" cy="${Y(pts[last].y)}" r="4" fill="${o.color}" stroke="#172231" stroke-width="2"/>`;
+  }
+  const rows=pts.slice().reverse().map(p=>`<tr><td>${p.x}</td><td>${num(p.y,o.nd)} ${esc(o.unit)}</td></tr>`).join("");
+  el.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${g}${marks}
+    <line class="cx" y1="${T}" y2="${T+ph}" stroke="#93a1b3" stroke-width="1" visibility="hidden"/>
+    <circle class="cd" r="4.500" fill="${o.color}" stroke="#e8eef5" stroke-width="2" visibility="hidden"/></svg><div class="tip"></div></div>
+    <details><summary>数据表</summary><table><tr><th>日期</th><th>${esc(o.label)}</th></tr>${rows}</table></details>`;
+  const box=el.querySelector(".chart"), svg=box.querySelector("svg"), tip=box.querySelector(".tip"), cx=box.querySelector(".cx"), cd=box.querySelector(".cd");
+  const move=ev=>{ const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)/r.width*W;
+    let i = o.type==="bar" ? Math.floor((sx-L)/(pw/pts.length)) : Math.round((sx-L)/(pw/(pts.length-1)));
+    i=Math.max(0,Math.min(pts.length-1,i)); const p=pts[i], px=X(i), py=Y(p.y);
+    cx.setAttribute("x1",px); cx.setAttribute("x2",px); cx.setAttribute("visibility","visible");
+    cd.setAttribute("cx",px); cd.setAttribute("cy",py); cd.setAttribute("visibility","visible");
+    tip.innerHTML=`${p.x}<br><b>${num(p.y,o.nd)}</b> ${esc(o.unit)}`; tip.style.display="block";
+    tip.style.left=Math.max(52,Math.min(r.width-52,px/W*r.width))+"px"; tip.style.top=(py/H*r.height)+"px"; };
+  const out=()=>{ tip.style.display="none"; cx.setAttribute("visibility","hidden"); cd.setAttribute("visibility","hidden"); };
+  box.addEventListener("pointermove",move); box.addEventListener("pointerdown",move); box.addEventListener("pointerleave",out);
+}
+
+/* ============ 状态（颜色 + 形状 + 文字，不只靠颜色） ============ */
+function zone(s){
+  if (s==null) return {c:"#93a1b3", t:"暂无数据", shape:"border-radius:50%"};
+  if (s>=67) return {c:"var(--good)", t:"恢复充足", shape:"border-radius:50%"};
+  if (s>=34) return {c:"var(--warn)", t:"恢复一般", shape:"clip-path:polygon(50% 0,100% 100%,0 100%)"};
+  return {c:"var(--crit)", t:"恢复不足", shape:"transform:rotate(45deg)"};
+}
+function gauge(pct, color){
+  const r=84, c=Math.PI*r, p=Math.max(0,Math.min(100,pct||0))/100;
+  return `<svg viewBox="0 0 200 112" width="230" aria-hidden="true">
+    <path d="M16,100 A84,84 0 0 1 184,100" fill="none" stroke="#2a3a50" stroke-width="14" stroke-linecap="round"/>
+    <path d="M16,100 A84,84 0 0 1 184,100" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+}
+function vsBase(today, base, unit, nd, higherBetter){
+  if (today==null || base==null) return "";
+  const d=today-base; if (Math.abs(d) < Math.pow(10,-nd)/2) return "与基线持平";
+  const txt = higherBetter==null ? "" : ((d>0)===higherBetter ? " · 偏好" : " · 偏差");
+  return `较基线 ${d>0?"+":"−"}${num(Math.abs(d),nd)}${unit}${txt}`;
+}
+
+/* ============ 页面 ============ */
+function mdToHtml(md){
+  const lines = md.split("\n"); let h="", inT=false, inL=false;
+  const close=()=>{ if(inT){h+="</table>";inT=false;} if(inL){h+="</ul>";inL=false;} };
+  for (const raw of lines){ const l=raw.trim();
+    if (l.startsWith("|")){ if(/^\|[\s\-|]+\|$/.test(l)) continue; const cells=l.slice(1,-1).split("|").map(c=>esc(c.trim()));
+      if(!inT){ close(); h+="<table><tr>"+cells.map(c=>`<th>${c}</th>`).join("")+"</tr>"; inT=true; } else h+="<tr>"+cells.map(c=>`<td>${c}</td>`).join("")+"</tr>"; continue; }
+    if (l.startsWith("- ")){ if(!inL){ close(); h+="<ul>"; inL=true; } h+=`<li>${esc(l.slice(2))}</li>`; continue; }
+    close();
+    if (!l) continue;
+    if (l.startsWith("## ")) h+=`<h4>${esc(l.slice(3))}</h4>`;
+    else if (l.startsWith("# ")) h+=`<h3>${esc(l.slice(2))}</h3>`;
+    else if (l.startsWith("> ")) h+=`<div class="note">${esc(l.slice(2))}</div>`;
+    else h+=`<p>${esc(l)}</p>`;
+  }
+  close(); return h;
+}
+
+function localReport(){ // 没有 latest.md 时（演示模式）在本地生成同款日报
+  const r=D.rec.at(-1), s=D.slp.at(-1), c=D.cyc.at(-1); if(!r) return "";
+  const b=D.rec.slice(-31,-1), bs=D.slp.slice(-31,-1);
+  const bh=mean(b.map(x=>x.hrv)), br=mean(b.map(x=>x.rhr)), bsl=mean(bs.map(x=>x.asleep));
+  const tips=[];
+  tips.push(r.score>=67?"恢复充足，适合安排高强度训练或重要工作。":r.score>=34?"恢复中等，保持常规强度，避免连续加量。":"恢复偏低，今天以轻量活动、拉伸为主，尽量早睡。");
+  if (s && bsl!=null && s.asleep<bsl-.75) tips.push(`睡眠比平时少约 ${num(bsl-s.asleep,1)} 小时，今晚可以提前上床。`);
+  if (br!=null && r.rhr>br+5) tips.push("静息心率明显高于基线，可能与疲劳、饮酒、晚餐过晚或身体不适有关，留意自身感受。");
+  if (bh!=null && r.hrv<bh*.8) tips.push("HRV 比基线低 20% 以上，身体压力偏大，注意休息和补水。");
+  return `## 今日建议\n${tips.map(t=>"- "+t).join("\n")}\n\n> 以上为根据可穿戴数据生成的一般性参考，不构成医疗建议。`;
+}
+
+function renderToday(){
+  const r=D.rec.at(-1), s=D.slp.at(-1), c=D.cyc.at(-1);
+  if (!r && !s){ $("v-today").innerHTML=`<div class="card"><div class="empty">还没有数据。完成 Whoop 授权并运行一次同步后，这里会显示今日状态。</div></div>`; return; }
+  const b=D.rec.slice(-31,-1), bs=D.slp.slice(-31,-1), bc=D.cyc.slice(-31,-1);
+  const z=zone(r?.score);
+  $("v-today").innerHTML=`
+  <div class="card"><h2>今日恢复 · ${esc(r?.d||"")}</h2>
+    <div class="hero">${gauge(r?.score, z.c)}<div class="num">${num(r?.score)}<small>%</small></div>
+      <div class="badge"><i style="background:${z.c};${z.shape}"></i>${z.t}</div></div></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">HRV</div><div class="v">${num(r?.hrv)}<small>ms</small></div><div class="d">${vsBase(r?.hrv,mean(b.map(x=>x.hrv)),"",0,true)}</div></div>
+    <div class="tile"><div class="k">静息心率</div><div class="v">${num(r?.rhr)}<small>bpm</small></div><div class="d">${vsBase(r?.rhr,mean(b.map(x=>x.rhr)),"",0,false)}</div></div>
+    <div class="tile"><div class="k">睡眠</div><div class="v">${num(s?.asleep,1)}<small>h</small></div><div class="d">${vsBase(s?.asleep,mean(bs.map(x=>x.asleep)),"h",1,true)}</div></div>
+  </div>
+  <div class="tiles" style="margin-top:10px">
+    <div class="tile"><div class="k">昨日负荷</div><div class="v">${num(c?.strain,1)}</div><div class="d">${vsBase(c?.strain,mean(bc.map(x=>x.strain)),"",1,null)}</div></div>
+    <div class="tile"><div class="k">血氧</div><div class="v">${num(r?.spo2,1)}<small>%</small></div><div class="d">&nbsp;</div></div>
+    <div class="tile"><div class="k">皮肤温度</div><div class="v">${num(r?.temp,1)}<small>°C</small></div><div class="d">&nbsp;</div></div>
+  </div>
+  <div class="card"><h2>近 14 天恢复</h2><div id="c-today"></div></div>
+  <div class="card report"><h2>每日健康报告</h2>${mdToHtml(D.report || localReport())}</div>`;
+  chart($("c-today"), D.rec.slice(-14).map(x=>({x:x.d,y:x.score})), {type:"bar",color:"#00a888",unit:"%",nd:0,label:"恢复分"});
+}
+
+function renderSleep(){
+  const s=D.slp.at(-1);
+  if (!s){ $("v-sleep").innerHTML=`<div class="card"><div class="empty">还没有睡眠数据。</div></div>`; return; }
+  const stages=[["清醒",s.awake,"#e76624"],["浅睡",s.light,"#338ced"],["深睡",s.deep,"#9887ef"],["REM",s.rem,"#00a888"]].filter(x=>x[1]!=null);
+  const total=stages.reduce((a,x)=>a+x[1],0)||1;
+  const t=iso=>iso?new Date(iso).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}):"—";
+  $("v-sleep").innerHTML=`
+  <div class="card"><h2>昨晚睡眠 · ${esc(s.d)}</h2>
+    <div style="font-size:30px;font-weight:700">${hm(s.asleep)}</div>
+    <div style="font-size:12px;color:var(--text2);margin:2px 0 12px">${t(s.start)} 入睡 → ${t(s.end)} 起床 · 在床 ${hm(s.bed)}</div>
+    <div class="seg">${stages.map(x=>`<div style="background:${x[2]};flex:${(x[1]/total).toFixed(4)}" title="${x[0]}"></div>`).join("")}</div>
+    <div class="legend">${stages.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} <b>${hm(x[1])}</b> · ${num(x[1]/total*100)}%</span>`).join("")}</div></div>
+  <div class="tiles two">
+    <div class="tile"><div class="k">睡眠表现</div><div class="v">${num(s.perf)}<small>%</small></div><div class="d">实际睡眠 ÷ 睡眠需求</div></div>
+    <div class="tile"><div class="k">睡眠效率</div><div class="v">${num(s.eff)}<small>%</small></div><div class="d">睡着时间 ÷ 在床时间</div></div>
+    <div class="tile"><div class="k">作息规律性</div><div class="v">${num(s.cons)}<small>%</small></div><div class="d">与前几天作息的一致程度</div></div>
+    <div class="tile"><div class="k">呼吸频率</div><div class="v">${num(s.resp,1)}<small>次/分</small></div><div class="d">&nbsp;</div></div>
+  </div>
+  <div class="card"><h2>近 14 天睡眠时长（小时）</h2><div id="c-sleep"></div></div>
+  <div class="card"><h2>近 14 天睡眠表现（%）</h2><div id="c-perf"></div></div>`;
+  chart($("c-sleep"), D.slp.slice(-14).map(x=>({x:x.d,y:x.asleep})), {type:"bar",color:"#338ced",unit:"小时",nd:1,label:"睡眠时长"});
+  chart($("c-perf"), D.slp.slice(-14).map(x=>({x:x.d,y:x.perf})), {type:"line",color:"#338ced",unit:"%",nd:0,max:100,min:0,label:"睡眠表现"});
+}
+
+function renderStrain(){
+  const c=D.cyc.at(-1);
+  const wk=D.wk.slice(0,20).map(w=>`<div class="row"><div><div>${esc(w.name)}</div><div class="m">${esc(w.d)} · ${num(w.min)} 分钟${w.dist?` · ${num(w.dist/1000,1)} 公里`:""}</div></div>
+    <div class="r"><div>负荷 ${num(w.strain,1)}</div><div class="m">均 ${num(w.avg)} / 最高 ${num(w.max)} bpm · ${num(w.kj/4.184)} 千卡</div></div></div>`).join("");
+  $("v-strain").innerHTML=`
+  <div class="card"><h2>最近一个完整周期 · ${esc(c?.d||"")}</h2>
+    <div class="tiles">
+      <div class="tile"><div class="k">全天负荷</div><div class="v">${num(c?.strain,1)}<small>/21</small></div></div>
+      <div class="tile"><div class="k">消耗</div><div class="v">${num(c?c.kj/4.184:null)}<small>千卡</small></div></div>
+      <div class="tile"><div class="k">平均心率</div><div class="v">${num(c?.avg)}<small>bpm</small></div></div>
+    </div></div>
+  <div class="card"><h2>近 14 天全天负荷</h2><div id="c-strain"></div></div>
+  <div class="card"><h2>训练记录</h2>${wk||`<div class="empty">最近没有训练记录。</div>`}</div>`;
+  chart($("c-strain"), D.cyc.slice(-14).map(x=>({x:x.d,y:x.strain})), {type:"bar",color:"#e76624",unit:"",nd:1,label:"全天负荷"});
+}
+
+function renderTrend(){
+  const n=trendRange, avg=(a,k)=>num(mean(a.slice(-n).map(x=>x[k])), k==="asleep"||k==="strain"?1:0);
+  $("v-trend").innerHTML=`
+  <div class="rangebar">${[7,30,90].map(d=>`<button data-r="${d}" class="${d===n?"on":""}">${d} 天</button>`).join("")}</div>
+  <div class="card"><h2>恢复分 · 平均 ${avg(D.rec,"score")}%</h2><div id="t1"></div></div>
+  <div class="card"><h2>HRV · 平均 ${avg(D.rec,"hrv")} ms</h2><div id="t2"></div></div>
+  <div class="card"><h2>静息心率 · 平均 ${avg(D.rec,"rhr")} bpm</h2><div id="t3"></div></div>
+  <div class="card"><h2>睡眠时长 · 平均 ${avg(D.slp,"asleep")} 小时</h2><div id="t4"></div></div>
+  <div class="card"><h2>全天负荷 · 平均 ${avg(D.cyc,"strain")}</h2><div id="t5"></div></div>`;
+  const S=(a,k)=>a.slice(-n).map(x=>({x:x.d,y:x[k]}));
+  chart($("t1"), S(D.rec,"score"), {type:"line",color:"#00a888",unit:"%",nd:0,max:100,min:0,label:"恢复分"});
+  chart($("t2"), S(D.rec,"hrv"), {type:"line",color:"#9887ef",unit:"ms",nd:0,label:"HRV"});
+  chart($("t3"), S(D.rec,"rhr"), {type:"line",color:"#e76624",unit:"bpm",nd:0,label:"静息心率"});
+  chart($("t4"), S(D.slp,"asleep"), {type:"line",color:"#338ced",unit:"小时",nd:1,label:"睡眠时长"});
+  chart($("t5"), S(D.cyc,"strain"), {type:"line",color:"#e76624",unit:"",nd:1,label:"全天负荷"});
+  $("v-trend").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ trendRange=+b.dataset.r; renderTrend(); });
+}
+
+function renderMe(){
+  const p=D.profile.profile||{}, b=D.profile.body||{};
+  const bmi = (b.height_meter&&b.weight_kilogram) ? b.weight_kilogram/(b.height_meter**2) : null;
+  $("v-me").innerHTML=`
+  <div class="card"><h2>个人资料</h2>
+    <div class="row"><div>姓名</div><div class="r">${esc([p.last_name,p.first_name].filter(Boolean).join(" ")||"—")}</div></div>
+    <div class="row"><div>身高</div><div class="r">${b.height_meter?num(b.height_meter*100)+" cm":"—"}</div></div>
+    <div class="row"><div>体重</div><div class="r">${b.weight_kilogram?num(b.weight_kilogram,1)+" kg":"—"}</div></div>
+    <div class="row"><div>BMI</div><div class="r">${num(bmi,1)}</div></div>
+    <div class="row"><div>最大心率</div><div class="r">${b.max_heart_rate?b.max_heart_rate+" bpm":"—"}</div></div>
+    <div class="row"><div>数据天数</div><div class="r">恢复 ${D.rec.length} · 睡眠 ${D.slp.length} · 训练 ${D.wk.length}</div></div>
+  </div>
+  <div class="card"><h2>数据来源</h2>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">数据来自你私有的 GitHub 仓库。令牌只保存在这台设备的浏览器里，不会上传到别处。请使用<b style="color:var(--text)">只读</b>的细粒度令牌（Fine-grained token），权限只勾这一个仓库的 Contents: Read。</div>
+    <label for="repo">仓库（owner/repo）</label><input type="text" id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(store.get("qh_repo")||DEFAULT_REPO)}">
+    <label for="tok">GitHub 只读令牌</label><input type="password" id="tok" autocomplete="off" placeholder="${store.get("qh_token")?"已保存，留空则不修改":"github_pat_…"}">
+    <div><button class="btn" id="save">保存并加载</button><button class="btn ghost" id="clear">清除令牌</button></div>
+  </div>`;
+  $("save").onclick=()=>{ const repo=$("repo").value.trim(), t=$("tok").value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { alertMsg("仓库格式应为 owner/repo", true); return; }
+    store.set("qh_repo",repo); if (t) store.set("qh_token",t); boot(); };
+  $("clear").onclick=()=>{ store.set("qh_token",null); boot(); };
+}
+
+function alertMsg(t, isErr){ $("banner").innerHTML=`<div class="banner ${isErr?"err":""}">${esc(t)}</div>`; }
+
+function renderAll(){
+  const u=D.latest.updated_at;
+  $("subtitle").textContent = (isDemo?"演示数据":"") + (u? (isDemo?" · ":"")+"更新于 "+new Date(u).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"");
+  renderToday(); renderSleep(); renderStrain(); renderTrend(); renderMe();
+}
+
+async function boot(){
+  const token=store.get("qh_token"), repo=store.get("qh_repo")||DEFAULT_REPO;
+  $("banner").innerHTML="";
+  if (token){
+    try { D=derive(await loadReal(repo, token)); isDemo=false; }
+    catch(e){ D=derive(demoData()); isDemo=true; alertMsg(e.message+"。当前显示的是演示数据。", true); }
+  } else {
+    D=derive(demoData()); isDemo=true;
+    alertMsg("当前显示的是演示数据。到“我的”里填入 GitHub 只读令牌后，会显示你自己的 Whoop 数据。");
+  }
+  renderAll();
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  window.scrollTo(0,0);
+});
+$("refresh").onclick=boot;
+boot();
+</script>
+</body>
+</html>
